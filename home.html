@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-title" content="DROP" />
+  <title>DROP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
+  <link rel="icon" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="stylesheet" href="./style/style-master.css" />
+</head>
+<body class="home-page">
+  <div class="sheet">
+    <main>
+      <header class="bar" id="bar">
+        <button type="button" class="nav-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <h1 class="wordmark">
+          <span class="wordmark-name">DROP</span>
+          <span class="wordmark-sub">Documented Record Of Places</span>
+        </h1>
+        <button type="button" class="add" id="addBtn" aria-label="Nuova vacanza">
+          <span class="add-plus">+</span>
+          <svg class="add-trash" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 7h15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M9 7V5.2c0-.66.54-1.2 1.2-1.2h3.6c.66 0 1.2.54 1.2 1.2V7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M7 7.5l.75 12.15a1 1 0 0 0 1 .85h6.5a1 1 0 0 0 1-.85L17 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </header>
+      <div class="atlas" id="atlas">
+        <canvas id="atlasMap" aria-hidden="true"></canvas>
+      </div>
+      <p class="empty" id="empty" hidden>Il planisfero è ancora vuoto.</p>
+      <div class="reel" id="groups"></div>
+    </main>
+  </div>
+
+  <div class="nav" id="nav" hidden>
+    <button type="button" class="nav-scrim" id="navScrim" aria-label="Chiudi menu"></button>
+    <nav class="nav-panel">
+      <a class="nav-item" href="./puntine.html">Puntine</a>
+      <button type="button" class="nav-item" id="logoutBtn">Esci</button>
+    </nav>
+  </div>
+
+  <div class="composer" id="composer" hidden>
+    <form id="newForm">
+      <div class="composer-bar">
+        <button type="button" id="cancelBtn">Annulla</button>
+        <h2>Nuova vacanza</h2>
+        <button type="submit">Aggiungi</button>
+      </div>
+      <div class="place-field">
+        <label for="place">Luogo</label>
+        <input id="place" name="place" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeList" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" />
+        <p class="place-zona" id="placeZona" hidden></p>
+        <ul class="suggestions" id="placeList" role="listbox" hidden></ul>
+      </div>
+      <div class="when">
+        <p class="when-chosen" id="whenChosen">Tocca il primo giorno e l'ultimo</p>
+        <div class="cal">
+          <div class="cal-bar">
+            <button type="button" id="calPrev" aria-label="Mese precedente">‹</button>
+            <p id="calTitle"></p>
+            <button type="button" id="calNext" aria-label="Mese successivo">›</button>
+          </div>
+          <div class="cal-week" aria-hidden="true">
+            <span>lun</span><span>mar</span><span>mer</span><span>gio</span><span>ven</span><span>sab</span><span>dom</span>
+          </div>
+          <div class="cal-days" id="calDays"></div>
+        </div>
+      </div>
+      <p class="problem" id="problem" hidden></p>
+    </form>
+  </div>
+
+  <div class="confirm" id="confirm" hidden>
+    <form id="confirmForm">
+      <p class="confirm-ask" id="confirmAsk">Eliminare questo album?</p>
+      <p class="confirm-place" id="confirmPlace"></p>
+      <div class="confirm-actions">
+        <button type="button" class="keep" id="keepBtn">Annulla</button>
+        <button type="submit" class="go-erase">Elimina</button>
+      </div>
+    </form>
+  </div>
+  <script type="module" src="./functions/home.js?v=volo5"></script>
+</body>
+</html>

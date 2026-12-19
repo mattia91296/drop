@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-title" content="DROP" />
+  <title>Puntine • DROP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
+  <link rel="icon" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="stylesheet" href="./style/style-master.css" />
+</head>
+<body class="album-page">
+  <main class="album">
+    <div class="album-bar">
+      <a class="back" href="./home.html" aria-label="Torna indietro">
+        <svg viewBox="0 0 11 18" width="11" height="18" aria-hidden="true">
+          <path d="M9.6 1.1 L1.5 9 L9.6 16.9" fill="none" stroke="#102033" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <p class="wordmark">
+        <span class="wordmark-name">DROP</span>
+        <span class="wordmark-sub">Documented Record Of Places</span>
+      </p>
+      <button type="button" class="bar-nfc" id="newPin" aria-label="Crea puntina">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.5 17.2 V7.2 L13.4 17.2 V7.2" />
+          <path d="M16.1 9.2 a4.2 4.2 0 0 1 0 5.6" />
+          <path d="M18.5 6.6 a7.6 7.6 0 0 1 0 10.8" />
+        </svg>
+      </button>
+    </div>
+    <p class="empty" id="empty" hidden>Nessuna puntina.</p>
+    <ul class="pin-list" id="pinList"></ul>
+  </main>
+  <div class="composer" id="pinSheet" hidden>
+    <form id="pinForm">
+      <div class="composer-bar">
+        <button type="button" id="pinCancel">Annulla</button>
+        <h2 id="pinTitle">Puntina</h2>
+        <span></span>
+      </div>
+      <p class="pin-lead" id="pinLead"></p>
+      <ul class="pin-albums" id="pinAlbums"></ul>
+    </form>
+  </div>
+  <script type="module" src="./functions/puntine-page.js"></script>
+</body>
+</html>

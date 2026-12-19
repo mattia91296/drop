@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-title" content="DROP" />
+  <title>Album • DROP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
+  <link rel="icon" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="stylesheet" href="./style/style-master.css?v=album7" />
+  <script>
+    try {
+      var shot = sessionStorage.getItem("drop_zoom");
+      if (shot && shot.indexOf("data:image") === 0) {
+        document.documentElement.classList.add("is-arriving");
+        window.__dropZoom = shot;
+        var pre = new Image();
+        pre.src = shot;
+      }
+    } catch (error) { /* niente dissolvenza */ }
+  </script>
+</head>
+<body class="album-page">
+  <main class="album">
+    <div class="album-bar">
+      <a class="back" href="./home.html" aria-label="Torna indietro">
+        <svg viewBox="0 0 11 18" width="11" height="18" aria-hidden="true">
+          <path d="M9.6 1.1 L1.5 9 L9.6 16.9" fill="none" stroke="#102033" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <p class="wordmark">
+        <span class="wordmark-name">DROP</span>
+        <span class="wordmark-sub">Documented Record Of Places</span>
+      </p>
+      <button type="button" class="album-add" id="addBtn" aria-label="Aggiungi foto" hidden>
+        <span class="add-plus">+</span>
+        <svg class="add-trash" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 7h15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M9 7V5.2c0-.66.54-1.2 1.2-1.2h3.6c.66 0 1.2.54 1.2 1.2V7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M7 7.5l.75 12.15a1 1 0 0 0 1 .85h6.5a1 1 0 0 0 1-.85L17 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="missing" hidden>
+      <h1 id="missingTitle">Album assente</h1>
+      <p class="empty" id="missingText">Questo ricordo non è nel planisfero.</p>
+      <button type="button" class="missing-pin" id="missingPin" hidden>Scegli l'album</button>
+    </div>
+
+    <article id="album" hidden>
+      <header class="album-head">
+        <h1 id="place"></h1>
+        <div class="album-line">
+          <time id="when"></time>
+          <span class="area" id="area"></span>
+          <button type="button" class="quiet-icon" id="zipBtn" aria-label="Scarica" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4.8 V13.4" />
+              <path d="M7.8 9.6 L12 13.8 L16.2 9.6" />
+              <path d="M5.6 16.2 V18.8 H18.4 V16.2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <p class="text" id="text"></p>
+      <input class="photo-input" id="photoInput" type="file" accept="image/*" multiple />
+      <div class="gallery" id="gallery"></div>
+      <p class="problem" id="problem" hidden></p>
+    </article>
+  </main>
+  <button type="button" class="album-share" id="shareBtn" aria-label="Condividi" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 14.2 V4.4" />
+      <path d="M8.1 8.1 L12 4.2 L15.9 8.1" />
+      <path d="M6.2 11.4 V19.4 H17.8 V11.4" />
+    </svg>
+  </button>
+  <div class="viewer" id="viewer" hidden>
+    <div class="viewer-bars" id="viewerBars" hidden></div>
+    <button type="button" class="viewer-close" id="viewerClose" aria-label="Chiudi">×</button>
+    <div class="viewer-track" id="viewerTrack">
+      <div class="viewer-slide" id="viewerBefore">
+        <img class="back" alt="" draggable="false" />
+        <img class="front" alt="" draggable="false" />
+      </div>
+      <div class="viewer-slide" id="viewerPhoto">
+        <img class="back" alt="" draggable="false" />
+        <img class="front" alt="" draggable="false" />
+      </div>
+      <div class="viewer-slide" id="viewerAfter">
+        <img class="back" alt="" draggable="false" />
+        <img class="front" alt="" draggable="false" />
+      </div>
+    </div>
+  </div>
+  <div class="composer" id="pinSheet" hidden>
+    <form id="pinForm">
+      <div class="composer-bar">
+        <button type="button" id="pinCancel">Annulla</button>
+        <h2 id="pinTitle">Puntina</h2>
+        <span></span>
+      </div>
+      <p class="pin-lead" id="pinLead"></p>
+      <ul class="pin-albums" id="pinAlbums"></ul>
+    </form>
+  </div>
+  <div class="confirm" id="confirm" hidden>
+    <form id="confirmForm">
+      <p class="confirm-ask" id="confirmAsk">Eliminare questa foto?</p>
+      <p class="confirm-place" id="confirmPlace" hidden></p>
+      <div class="confirm-actions">
+        <button type="button" class="keep" id="keepBtn">Annulla</button>
+        <button type="submit" class="go-erase">Elimina</button>
+      </div>
+    </form>
+  </div>
+  <script>
+    try {
+      var raw = sessionStorage.getItem("drop_arrivo");
+      sessionStorage.removeItem("drop_arrivo");
+      sessionStorage.removeItem("drop_zoom");
+      if (raw) {
+        var data = JSON.parse(raw);
+        var placeNode = document.getElementById("place");
+        var whenNode = document.getElementById("when");
+        var albumNode = document.getElementById("album");
+        if (placeNode && data.place) placeNode.textContent = data.place;
+        if (whenNode && data.when) whenNode.textContent = data.when;
+        if (albumNode && data.place) albumNode.hidden = false;
+      }
+      if (window.__dropZoom) {
+        var frame = document.createElement("img");
+        var bar = document.querySelector(".album-bar");
+        frame.className = "arrive-map";
+        frame.alt = "";
+        frame.src = window.__dropZoom;
+        frame.style.clipPath = "inset(" + (bar ? bar.offsetHeight : 0) + "px 0 0 0)";
+        document.body.insertBefore(frame, document.body.firstChild);
+      }
+    } catch (error) { /* l'album si apre comunque */ }
+  </script>
+  <script type="module" src="./functions/album.js?v=share2"></script>
+</body>
+</html>
