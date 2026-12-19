@@ -4,8 +4,8 @@ import { addVacanza, deleteVacanza, loadVacanze } from "./vacanze.js";
 import { detachAlbum } from "./puntine.js";
 import { formatTrip, tripEnd, tripStart, tripsOnDay } from "./format.js";
 import { deleteFoto, fotoUrl, syncFoto } from "./foto.js";
-import { searchPlaces } from "./luoghi.js";
-import { drawAtlas, locate, panView, prepareAtlas, routePoint } from "./planisfero.js?v=volo6";
+import { searchPlaces } from "./luoghi.js?v=geo2";
+import { drawAtlas, locate, panView, prepareAtlas, routePoint } from "./planisfero.js?v=volo8";
 
 const session = await requireSession();
 if (!session) throw new Error("no session");
@@ -86,15 +86,7 @@ window.addEventListener("resize", pinYears);
 window.addEventListener("resize", paintMap);
 document.fonts.ready.then(pinYears);
 
-prepareAtlas().then(() => {
-  atlasReady = true;
-  paintMap();
-  flushQueuedFlight();
-}).catch(() => {
-  atlasReady = true;
-  paintMap();
-  flushQueuedFlight();
-});
+prepareAtlas().then(() => paintMap()).catch(() => paintMap());
 groups.addEventListener("scroll", onReelScroll, { passive: true });
 groups.addEventListener("scrollend", onReelSettle);
 groups.addEventListener("touchend", onReelScroll, { passive: true });
@@ -326,8 +318,6 @@ let mapPin = null;
 let mapFlight = null;
 let mapFrame = 0;
 let reelTimer = 0;
-let atlasReady = false;
-let queuedFlight = null;
 
 function onReelScroll() {
   markOn();
@@ -338,13 +328,6 @@ function onReelScroll() {
 function onReelSettle() {
   window.clearTimeout(reelTimer);
   chooseCard(true);
-}
-
-function flushQueuedFlight() {
-  if (!queuedFlight || flying) return;
-  const next = queuedFlight;
-  queuedFlight = null;
-  flyTo(next.spot, next.animate);
 }
 
 function closestCard() {
@@ -389,15 +372,10 @@ function flyTo(spot, animate) {
   if (flying) return;
   stopCoast(false);
   if (!animate || !mapPin) {
-    queuedFlight = null;
     mapFlight = null;
     mapPin = spot;
     mapView = { lon: spot[0], lat: spot[1], span: 54 };
     paintMap();
-    return;
-  }
-  if (!atlasReady) {
-    queuedFlight = { spot, animate: true };
     return;
   }
   const from = mapPoint(performance.now());
@@ -1064,6 +1042,18 @@ function spotNow(name) {
 async function spotFor(name) {
   const ready = spotNow(name);
   if (ready) return ready;
+  const photon = await lookupPhoton(name);
+  if (photon) {
+    rememberSpot(name, photon[0], photon[1]);
+    return spotNow(name);
+  }
+  const fallback = await lookupNominatim(name);
+  if (!fallback) return null;
+  rememberSpot(name, fallback[0], fallback[1]);
+  return spotNow(name);
+}
+
+async function lookupPhoton(name) {
   try {
     const url = new URL("https://photon.komoot.io/api/");
     url.searchParams.set("q", name);
@@ -1074,8 +1064,25 @@ async function spotFor(name) {
     const data = await response.json();
     const coords = data.features?.[0]?.geometry?.coordinates;
     if (!coords) return null;
-    rememberSpot(name, coords[0], coords[1]);
-    return spotNow(name);
+    return [Number(coords[0]), Number(coords[1])];
+  } catch {
+    return null;
+  }
+}
+
+async function lookupNominatim(name) {
+  try {
+    const url = new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("q", name);
+    url.searchParams.set("format", "json");
+    url.searchParams.set("limit", "1");
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const lon = Number(data?.[0]?.lon);
+    const lat = Number(data?.[0]?.lat);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+    return [lon, lat];
   } catch {
     return null;
   }

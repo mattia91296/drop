@@ -7,8 +7,13 @@ export async function searchPlaces(query, signal) {
   const key = fold(query);
   if (cache.has(key)) return cache.get(key);
 
-  const found = await photon(query, signal);
-  const places = await inItalian(found, signal);
+  let found = [];
+  try {
+    found = await photon(query, signal);
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+  }
+  const places = found.length ? await inItalian(found, signal) : await nominatimSearch(query, signal);
   cache.set(key, places);
   if (cache.size > 40) cache.delete(cache.keys().next().value);
   return places;
@@ -50,6 +55,19 @@ function isPlace(props) {
   if (props.type === "street" || props.type === "house") return false;
   if (props.type in RANK) return true;
   return ["island", "islet", "archipelago", "town", "village"].includes(props.osm_value);
+}
+
+async function nominatimSearch(query, signal) {
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.searchParams.set("q", query);
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("limit", "5");
+  url.searchParams.set("accept-language", "it");
+  const response = await fetch(url, { signal, headers: { "Accept-Language": "it" } });
+  if (!response.ok) throw new Error("luoghi");
+  const rows = await response.json();
+  return rows.map(fromNominatim).filter(Boolean);
 }
 
 async function inItalian(features, signal) {

@@ -168,17 +168,17 @@ export function drawAtlas(ctx, canvas, pose) {
   ctx.clearRect(0, 0, cssW, cssH);
   ctx.fillStyle = OCEAN;
   ctx.fillRect(0, 0, cssW, cssH);
-  if (!world) return;
-
   const frame = frameOf(canvas, pose);
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(frame.cx, frame.cy, frame.radius, 0, Math.PI * 2);
-  ctx.clip();
-  if (pose.fast) drawSoft(ctx, frame);
-  else drawSharp(ctx, frame);
-  shadeGlobe(ctx, frame);
-  ctx.restore();
+  if (world) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(frame.cx, frame.cy, frame.radius, 0, Math.PI * 2);
+    ctx.clip();
+    if (pose.fast) drawSoft(ctx, frame);
+    else drawSharp(ctx, frame);
+    shadeGlobe(ctx, frame);
+    ctx.restore();
+  }
   if (pose.plane) drawRoute(ctx, frame, pose.plane);
   const pins = Array.isArray(pose.pins) ? pose.pins : [];
   pins.forEach((spot) => {
