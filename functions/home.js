@@ -5,7 +5,7 @@ import { detachAlbum } from "./puntine.js";
 import { formatTrip, tripEnd, tripStart, tripsOnDay } from "./format.js";
 import { deleteFoto, fotoUrl, syncFoto } from "./foto.js";
 import { searchPlaces } from "./luoghi.js";
-import { drawAtlas, locate, panView, prepareAtlas, routePoint } from "./planisfero.js?v=volo5";
+import { drawAtlas, locate, panView, prepareAtlas, routePoint } from "./planisfero.js?v=volo6";
 
 const session = await requireSession();
 if (!session) throw new Error("no session");
@@ -86,8 +86,18 @@ window.addEventListener("resize", pinYears);
 window.addEventListener("resize", paintMap);
 document.fonts.ready.then(pinYears);
 
-prepareAtlas().then(() => paintMap()).catch(() => paintMap());
+prepareAtlas().then(() => {
+  atlasReady = true;
+  paintMap();
+  flushQueuedFlight();
+}).catch(() => {
+  atlasReady = true;
+  paintMap();
+  flushQueuedFlight();
+});
 groups.addEventListener("scroll", onReelScroll, { passive: true });
+groups.addEventListener("scrollend", onReelSettle);
+groups.addEventListener("touchend", onReelScroll, { passive: true });
 bindAtlas();
 
 render();
@@ -316,11 +326,25 @@ let mapPin = null;
 let mapFlight = null;
 let mapFrame = 0;
 let reelTimer = 0;
+let atlasReady = false;
+let queuedFlight = null;
 
 function onReelScroll() {
   markOn();
   window.clearTimeout(reelTimer);
   reelTimer = window.setTimeout(() => chooseCard(true), 140);
+}
+
+function onReelSettle() {
+  window.clearTimeout(reelTimer);
+  chooseCard(true);
+}
+
+function flushQueuedFlight() {
+  if (!queuedFlight || flying) return;
+  const next = queuedFlight;
+  queuedFlight = null;
+  flyTo(next.spot, next.animate);
 }
 
 function closestCard() {
@@ -365,10 +389,15 @@ function flyTo(spot, animate) {
   if (flying) return;
   stopCoast(false);
   if (!animate || !mapPin) {
+    queuedFlight = null;
     mapFlight = null;
     mapPin = spot;
     mapView = { lon: spot[0], lat: spot[1], span: 54 };
     paintMap();
+    return;
+  }
+  if (!atlasReady) {
+    queuedFlight = { spot, animate: true };
     return;
   }
   const from = mapPoint(performance.now());

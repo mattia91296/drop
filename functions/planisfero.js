@@ -721,19 +721,26 @@ function planeScale(t) {
   return full;
 }
 
-function loadPlane() {
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = new URL("./aereo.png", import.meta.url).href;
-  });
+async function loadPlane() {
+  const image = new Image();
+  image.decoding = "sync";
+  image.src = new URL("./aereo.png", import.meta.url).href;
+  try {
+    if (image.decode) await image.decode();
+    else await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+    });
+  } catch {
+    return null;
+  }
+  return image.naturalWidth ? image : null;
 }
 
 function drawPlane(ctx, x, y, angle, scale) {
-  if (!planeImage) return;
+  if (!planeImage || !planeImage.naturalWidth) return;
   const width = 44;
-  const height = width * (planeImage.height / planeImage.width);
+  const height = width * (planeImage.naturalHeight / planeImage.naturalWidth);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
